@@ -1,0 +1,15 @@
+{
+  "name": "bnb-privacy-receipt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy Receipt — exposure checker + AnomaPay Pay Address flow + redacted share card (BNB Chain Privacy Hackathon, AnomaPay track)",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --outfile=assets/js/app.js",
+    "test": "node scripts/test-logic.mjs && node scripts/test-sdk.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "dependencies": { "@anomaorg/anoma-app-sdk": "2.0.1" },
+  "devDependencies": { "esbuild": "^0.25.0" },
+  "engines": { "node": ">=22" }
+}

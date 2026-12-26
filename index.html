@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Receipt — see what your payment exposes, then hide it with AnomaPay</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b0e13;color:#eaecef;max-width:880px;margin:0 auto;padding:24px;line-height:1.55}
+  h1{color:#f0b90b} h2{margin-top:40px;border-bottom:1px solid #2b3139;padding-bottom:6px}
+  input{width:100%;padding:10px;margin:6px 0;background:#161a1e;color:#eaecef;border:1px solid #2b3139;border-radius:8px;box-sizing:border-box}
+  button{background:#f0b90b;color:#0b0e13;border:0;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+  button:disabled{opacity:.4;cursor:wait}
+  code{word-break:break-all;background:#161a1e;padding:2px 6px;border-radius:4px}
+  table{border-collapse:collapse;width:100%} td,th{border:1px solid #2b3139;padding:8px;text-align:left;vertical-align:top}
+  .card{background:#12161c;border:1px solid #2b3139;border-radius:12px;padding:16px;margin:12px 0}
+  .warn{color:#f6465d} .muted{color:#848e9c;font-size:.92em}
+  canvas{max-width:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<h1>🧾 Privacy Receipt</h1>
+<p>Before you pay on-chain, see exactly what the payment exposes. Then pay privately with an
+<b>AnomaPay Pay Address</b> — and share a receipt that proves the payment happened without leaking who, or how much exactly.</p>
+<p class="muted">BNB Chain Privacy Hackathon · AnomaPay track “Onchain Privacy Made Easy”. AI-assisted build.
+Read-only: this page never asks for a private key, never moves funds, charges no gas.</p>
+
+<h2>1 · Exposure Checker</h2>
+<p>Paste any BNB Smart Chain address or transaction hash. We query public chain data (read-only RPC) and show what a stranger learns.</p>
+<input id="addr-input" placeholder="0x… address or transaction hash">
+<button id="check-btn">Check exposure</button>
+<button id="sample-addr-btn">Try the burn address (live data)</button>
+<div id="exposure-out" class="card">Results appear here.</div>
+<table id="exposure-table"></table>
+
+<h2>2 · Private Pay Flow</h2>
+<p id="sdk-status">Anoma SDK: loading WASM…</p>
+<div class="card">
+  <h3>Step 1 — Get a Pay Address (real SDK, local)</h3>
+  <button id="gen-btn" disabled>Generate my Pay Address</button>
+  <p><code id="my-payaddr">—</code></p>
+  <p id="identity-out" class="muted">Your keyring is generated in this tab and never leaves it.</p>
+</div>
+<div class="card">
+  <h3>Step 2 — Validate who you're paying (real SDK)</h3>
+  <input id="counterparty-input" placeholder="Paste a Pay Address to validate">
+  <button id="validate-btn">Validate</button>
+  <p id="validate-out" class="muted">Try pasting your own Pay Address from Step 1, then change one character and validate again.</p>
+</div>
+<div class="card">
+  <h3>Step 3 — Shielded settlement (simulated here, honestly)</h3>
+  <ol>
+    <li><b>Mint</b> — deposit ERC-20 into the shielded pool (Permit2 → forwarder). <i>Edge: observable on-chain.</i></li>
+    <li><b>Shielded transfer</b> — resource encrypted to the receiver's Pay Address keys; sender, receiver, token and amount hidden.</li>
+    <li><b>Burn</b> — withdraw to any EVM wallet. <i>Edge: observable on-chain.</i></li>
+  </ol>
+  <p class="warn">Why simulated: Anoma's official docs state backend / indexer / Envio access requires
+  Heliax-issued credentials, and settlement moves real funds. This demo must do neither, so the identity
+  layer above is the real SDK and settlement is a labeled simulation — no fake transaction hashes, ever.
+  Production path: wallet connect → mint → shielded transfer → burn, exactly as docs.anoma.net describes.</p>
+</div>
+
+<h2>3 · Share Card</h2>
+<p>Paid privately but need to show <i>something</i> — for expenses, a client, a community treasury?
+Generate a redacted receipt: amount banded, identities truncated, content hashed.</p>
+<input id="rc-from" placeholder="Sender wallet (optional, will be truncated)">
+<input id="rc-amount" type="number" min="0" step="any" placeholder="Exact amount (only the band is shown)">
+<input id="rc-token" placeholder="Token (e.g. USDT)">
+<input id="rc-note" placeholder="Note (e.g. March design work)">
+<button id="receipt-btn">Generate receipt card</button>
+<p><canvas id="receipt-canvas" width="880" height="520"></canvas></p>
+<p id="receipt-hash" class="muted"></p>
+<a id="receipt-download" style="display:none;color:#f0b90b">⬇ Download PNG</a>
+
+<p class="muted" style="margin-top:40px">Privacy Receipt is an educational demo. The exposure score is a documented heuristic,
+the receipt is selective disclosure (not an on-chain proof), and shielded settlement here is simulated.
+Identity layer: real <code>@anomaorg/anoma-app-sdk</code> 2.0.1. Sources: docs.anoma.net.</p>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
